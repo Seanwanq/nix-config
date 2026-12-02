@@ -36,6 +36,42 @@ let
     exec ${name}.exe "$@"
   '';
 
+  # 给 Windows 本体的 git 用。Windows sshd 不支持 agent 转发，所以笔记本连 Windows 时
+  # 经过 WSL 跳一次（ProxyCommand ssh nixos-wsl nc 127.0.0.1 22），转发的 agent 落在
+  # 这台 WSL 的 ~/.ssh/agent/ 下。Windows 侧的 ~/.config/git/ssh-auto.sh 和
+  # ssh-sign-auto.sh 在 SSH 会话里用 wsl.exe 调这个脚本，用那个 agent 跑 ssh / ssh-keygen。
+  laptopAgent = pkgs.writeShellScriptBin "laptop-agent" ''
+    # 从 Windows 的 git sh 调进来时 PATH 不可靠
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.openssh ]}
+    sock=""
+    for s in $(ls -t "$HOME"/.ssh/agent/s.* 2>/dev/null); do
+      [ -S "$s" ] || continue
+      SSH_AUTH_SOCK=$s ${pkgs.openssh}/bin/ssh-add -l >/dev/null 2>&1
+      if [ $? -ne 2 ]; then sock=$s; break; fi
+    done
+    if [ -z "$sock" ]; then
+      echo "laptop-agent: no forwarded agent in ~/.ssh/agent; connect through nixos-wsl with ForwardAgent" >&2
+      exit 255
+    fi
+    export SSH_AUTH_SOCK=$sock
+
+    cmd=$1; shift
+    case $cmd in
+      ssh|ssh-keygen|ssh-add) ;;
+      *) echo "laptop-agent: unsupported command: $cmd" >&2; exit 2 ;;
+    esac
+    # git 传来的是 Windows 路径（签名的临时文件），换成 /mnt/<盘符>/...
+    for a in "$@"; do
+      case $a in
+        [A-Za-z]:[\\/]*)
+          d=$(printf %s "$a" | cut -c1 | tr A-Z a-z)
+          a="/mnt/$d$(printf %s "''${a#??}" | tr '\\' /)" ;;
+      esac
+      set -- "$@" "$a"; shift
+    done
+    exec ${pkgs.openssh}/bin/$cmd "$@"
+  '';
+
   # 1Password SSH agent 提供的两把公钥（私钥只在 1Password 里）
   personalKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN8ur45YJC74iBp83upb4HuoFDfGXzgP88uF9LXmtHTB"; # GitHub 2025
   workKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDXor6P4y8XXlCpC0+vUAOdAvsUoDJCTvyGSWIrtISKeWhf86fKRyBboHIAeRcFBSjzMOMZL+rWmHU/j9z++uwbZ9iWKS+OR3gAl58tDhN8j890wYISH2H6y0VVprVF2Umt8Gvd5y4tICpwY8+zOMES/xKPp+pyhAdAWMqtDTJ0WuZT3ij0snFM5KHva2AjnR7JkU0MMNn6tX/0ceM0eTDN7xFlCuRZR7vOlSFT+pYcD9zqNuJoMg8DvmglstvkBezZptF+ssMpZT3l8o/bnG2BCUSHBPWf5D2QWx0MXKFWs/qBUxI5RWG6WA2ubNPiJ+2op+epB7FYM94k3vV4RAELhiBvUzbkhQ5c99usGCINvXxOyrG6sQpMIgn+YJHhq7mSizERhaOhfb8gBK1Td9acx1ALMNvQiRUvfmq6sqdGd/FGYeNiYZNMaLyGLGFGtlG7KUTyoGLlWBKkaJIGy8Tk4bgPfsm5/ceuJehbXi30sMyZX6TV7GkOt+ZMKV42LerW6NGkFDWCvJTYHfMgpUSXVQMsK+N1RBnvw8MyOUNP+ubx8n1ba5e5T3Q8WxWrfbTHvHjCU05yBduqdD/9Jy3Nzi81k3SJtPLdlq7gmXNqw+yo60HVJAWmjvxidrkA6tMc1KQ2RUyRg9DrkSaqZadk7vYd0+yjn+xarV5w8iBh3Q=="; # Azure DevOps 2027
@@ -94,6 +130,9 @@ in
       "*".userKnownHostsFile = "~/.ssh/known_hosts ~/.ssh/known_hosts.nix";
     };
   };
+  # laptop-agent：见上；netcat：笔记本 ProxyCommand 里的 nc 127.0.0.1 22
+  home.packages = [ laptopAgent pkgs.netcat ];
+
   home.file = {
     ".ssh/github-personal.pub".text = "${personalKey}\n";
     ".ssh/work.pub".text = "${workKey}\n";
