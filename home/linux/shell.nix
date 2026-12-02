@@ -1,10 +1,4 @@
-{ pkgs, nixpkgs-unstable, ... }:
-let
-  pkgs-unstable = import nixpkgs-unstable {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
-in
+{ ... }:
 {
   programs = {
     zsh = {
@@ -28,7 +22,7 @@ in
         PATH = "$HOME/.cargo/bin:$HOME/.local/bin:$PATH";
         EDITOR = "nvim";
         VISUAL = "nvim";
-        DOTNET_ROOT = "${pkgs-unstable.dotnet-sdk_10}/share/dotnet";
+        # DOTNET_ROOT 在 programs.nix（home.sessionVariables，所有 shell 都有）
       };
     };
 

@@ -68,8 +68,7 @@ in
         CMAKE_LIBRARY_PATH = "/opt/homebrew/lib:$CMAKE_LIBRARY_PATH";
         EDITOR = "nvim";
         VISUAL = "nvim";
-        DOTNET_ROOT =
-            "${pkgs-unstable.dotnet-sdk_10}/share/dotnet";
+        # DOTNET_ROOT 在 programs.nix（home.sessionVariables，所有 shell 都有）
       };
     };
 
