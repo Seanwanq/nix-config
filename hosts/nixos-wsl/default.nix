@@ -40,6 +40,10 @@
     };
   };
 
+  # Docker（WSL 内原生运行，不依赖 Windows 的 Docker Desktop）
+  virtualisation.docker.enable = true;
+  users.users.${username}.extraGroups = [ "docker" ];
+
   # WSLg 中的图形程序需要字体
   fonts.packages = with pkgs; [
     noto-fonts

@@ -61,6 +61,7 @@ in
     pkgs-unstable.pprof
 
     pkgs-unstable.just-lsp
+    pkgs-unstable.claude-code
   ];
 
   programs = {

@@ -115,11 +115,11 @@
     "nvim-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1791738190,
-        "narHash": "sha256-Lfxu0JwvAxlmU4zl/DHJVsBhOgYgap752kVyn8dQE/s=",
+        "lastModified": 1796229754,
+        "narHash": "sha256-3gPRz1iAItiymqbcFjAPrWVbtjXSyPMbgLXMV8E4dTo=",
         "owner": "Seanwanq",
         "repo": "nvim-config",
-        "rev": "e3b7189485143f22b2747d014975859d54d8df54",
+        "rev": "fc7e37555e4728df85178502c434ed76c4214acd",
         "type": "github"
       },
       "original": {
