@@ -4,8 +4,12 @@ let
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
   };
+  dotnet = pkgs-unstable.dotnet-sdk_10;
 in
 {
+  # 让 Mason / dotnet tool 装的 .NET 程序（roslyn、csharpier、fantomas）找到运行时
+  home.sessionVariables.DOTNET_ROOT = "${dotnet}/share/dotnet";
+
   home.packages = with pkgs; [
     # 基础工具
     fd
@@ -49,7 +53,7 @@ in
 
     pkgs-unstable.typst
     pkgs-unstable.zig
-    pkgs-unstable.dotnet-sdk_10
+    dotnet
     pkgs-unstable.dioxus-cli
     pkgs-unstable.lldb
     (lib.hiPrio pkgs-unstable.rust-analyzer)
