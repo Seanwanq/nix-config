@@ -25,6 +25,21 @@
   nixpkgs.hostPlatform = "x86_64-linux";
   networking.hostName = "nixos-wsl";
 
+  # SSH（仅密钥登录），给另一台电脑的 VS Code Remote-SSH 直接连进来。
+  # 端口 2222：Windows 自带的 sshd 占着 22，mirrored 网络下两边会冲突。
+  # 还需要 Windows 侧：.wslconfig 里 networkingMode=mirrored、
+  # instanceIdleTimeout=-1，以及 Hyper-V 防火墙放行 TCP 2222。
+  services.openssh = {
+    enable = true;
+    ports = [ 2222 ];
+    settings = {
+      PermitRootLogin = "no";
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      AllowUsers = [ username ];
+    };
+  };
+
   # WSLg 中的图形程序需要字体
   fonts.packages = with pkgs; [
     noto-fonts
