@@ -55,6 +55,8 @@ in
     (lib.hiPrio pkgs-unstable.rust-analyzer)
 
     pkgs-unstable.pprof
+
+    pkgs-unstable.just-lsp
   ];
 
   programs = {

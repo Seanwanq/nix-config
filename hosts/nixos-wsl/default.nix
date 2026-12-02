@@ -4,7 +4,6 @@
   imports = [
     inputs.nixos-wsl.nixosModules.default
     ../../modules/nixos.nix
-    ./niri.nix
   ];
 
   wsl = {
