@@ -70,6 +70,7 @@ in
       "sleepwatcher"
       "neovim"
       "gh"
+      "just-lsp"
     ];
     casks = [
       "fork"
