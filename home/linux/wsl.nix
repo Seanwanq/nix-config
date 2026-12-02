@@ -15,7 +15,8 @@ let
   personalKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN8ur45YJC74iBp83upb4HuoFDfGXzgP88uF9LXmtHTB"; # GitHub 2025
   workKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDXor6P4y8XXlCpC0+vUAOdAvsUoDJCTvyGSWIrtISKeWhf86fKRyBboHIAeRcFBSjzMOMZL+rWmHU/j9z++uwbZ9iWKS+OR3gAl58tDhN8j890wYISH2H6y0VVprVF2Umt8Gvd5y4tICpwY8+zOMES/xKPp+pyhAdAWMqtDTJ0WuZT3ij0snFM5KHva2AjnR7JkU0MMNn6tX/0ceM0eTDN7xFlCuRZR7vOlSFT+pYcD9zqNuJoMg8DvmglstvkBezZptF+ssMpZT3l8o/bnG2BCUSHBPWf5D2QWx0MXKFWs/qBUxI5RWG6WA2ubNPiJ+2op+epB7FYM94k3vV4RAELhiBvUzbkhQ5c99usGCINvXxOyrG6sQpMIgn+YJHhq7mSizERhaOhfb8gBK1Td9acx1ALMNvQiRUvfmq6sqdGd/FGYeNiYZNMaLyGLGFGtlG7KUTyoGLlWBKkaJIGy8Tk4bgPfsm5/ceuJehbXi30sMyZX6TV7GkOt+ZMKV42LerW6NGkFDWCvJTYHfMgpUSXVQMsK+N1RBnvw8MyOUNP+ubx8n1ba5e5T3Q8WxWrfbTHvHjCU05yBduqdD/9Jy3Nzi81k3SJtPLdlq7gmXNqw+yo60HVJAWmjvxidrkA6tMc1KQ2RUyRg9DrkSaqZadk7vYd0+yjn+xarV5w8iBh3Q=="; # Azure DevOps 2027
 
-  adoEmail = "siyuan.wang@nds.eu";
+  # ADO 用 pads4.com，和 PR 合并时服务器端的身份一致
+  adoEmail = "siyuan.wang@pads4.com";
   playippEmail = "siyuan.wang@playipp.com";
 
   # 工作 remote → 用哪个邮箱。两者都用 Azure DevOps 2027 key 签名。
@@ -72,7 +73,7 @@ in
   # 本地验证签名用（git log --show-signature）
   xdg.configFile."git/allowed_signers".text = ''
     seanwang313@outlook.com ${personalKey}
-    ${adoEmail} ${workKey}
+    ${adoEmail},siyuan.wang@nds.eu ${workKey}
     ${playippEmail} ${workKey}
   '';
 }
