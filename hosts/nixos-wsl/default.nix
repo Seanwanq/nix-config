@@ -13,6 +13,10 @@
     useWindowsDriver = true;
     # 在 Windows 开始菜单中生成 GUI 程序的快捷方式
     startMenuLaunchers = true;
+    # 每次启动都重新注册运行 .exe 的 binfmt（WSLInterop）。binfmt_misc 是整个 WSL
+    # 虚拟机共享的，某个发行版停止时 systemd 可能把它注销，之后 ssh.exe 等会报
+    # "Exec format error"（例如安装脚本里 wsl --terminate 之后）。
+    interop.register = true;
   };
 
   # Mesa 的 d3d12 驱动在运行时 dlopen libd3d12.so，需要能在这里找到（WSLg 中所有图形程序）

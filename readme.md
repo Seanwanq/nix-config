@@ -11,20 +11,46 @@
 
 ## WSL2（nixos-wsl）
 
+### 一键安装（Windows）
+
+双击 `scripts\install-wsl.cmd`，或在 PowerShell 中：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-wsl.ps1
+```
+
+没有本地仓库时：
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Seanwanq/nix-config/main/scripts/install-wsl.ps1)))
+```
+
+脚本会：检查 WSL（≥ 2.4.4，旧版会 `wsl --update`）→ 下载 NixOS-WSL 最新的 `nixos.wsl` → 安装为 `NixOS` → 以 root 执行 `nixos-rebuild boot --flake github:Seanwanq/nix-config#nixos-wsl` → 按 NixOS-WSL 改用户名的流程重启，默认用户变成 `sean` → 把仓库克隆到 `~/nix-config`（https 拉取，push 走 ssh / 1Password）。
+
+常用参数：
+
+| 参数 | 作用 |
+|---|---|
+| `-Name NixOS-Test` | 换个发行版名字，不碰已有的 `NixOS` |
+| `-Local` | 用脚本所在的本地仓库（含未提交的改动）而不是 GitHub |
+| `-WslFile .\nixos.wsl` | 用本地安装包（例如 `just wsl-tarball` 生成的），不下载 |
+| `-Location D:\WSL\NixOS` | 虚拟磁盘位置，默认 `%LOCALAPPDATA%\WSL\<Name>` |
+| `-SetDefault` | 设为默认发行版 |
+| `-SkipClone` | 不克隆仓库 |
+
+同名发行版已存在时脚本会停下，不会覆盖。要重装先 `wsl --unregister NixOS`（会删除里面所有数据）。
+
+之后更新：`cd ~/nix-config && just build-wsl`。
+
+### 自己打包安装包
+
 在任意一台 NixOS 上（例如 nixos-hv）生成安装包，用户 `sean` 已预设好：
 
 ```bash
 just wsl-tarball   # 生成 ./nixos.wsl
 ```
 
-拷到 Windows 后（需要 WSL ≥ 2.4.4）：
-
-```powershell
-wsl --install --from-file nixos.wsl --name NixOS
-wsl -d NixOS
-```
-
-进入后克隆仓库并更新：`git clone https://github.com/Seanwanq/nix-config.git ~/nix-config`，之后 `just update-wsl`。
+拷到 Windows 后用 `scripts\install-wsl.ps1 -WslFile .\nixos.wsl`，或手动 `wsl --install --from-file nixos.wsl --name NixOS`。
 
 ## Hyper-V 虚拟机（nixos-hv）
 
