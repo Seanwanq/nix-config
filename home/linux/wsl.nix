@@ -1,5 +1,5 @@
 # WSL 专用的 Home Manager 设置
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   # op-ssh-sign-wsl.exe 只会签名，不会验证（git log --show-signature 会显示 U）。
   # 签名交给 1Password，find-principals / verify 交给 ssh-keygen。
@@ -15,20 +15,23 @@ let
   personalKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN8ur45YJC74iBp83upb4HuoFDfGXzgP88uF9LXmtHTB"; # GitHub 2025
   workKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDXor6P4y8XXlCpC0+vUAOdAvsUoDJCTvyGSWIrtISKeWhf86fKRyBboHIAeRcFBSjzMOMZL+rWmHU/j9z++uwbZ9iWKS+OR3gAl58tDhN8j890wYISH2H6y0VVprVF2Umt8Gvd5y4tICpwY8+zOMES/xKPp+pyhAdAWMqtDTJ0WuZT3ij0snFM5KHva2AjnR7JkU0MMNn6tX/0ceM0eTDN7xFlCuRZR7vOlSFT+pYcD9zqNuJoMg8DvmglstvkBezZptF+ssMpZT3l8o/bnG2BCUSHBPWf5D2QWx0MXKFWs/qBUxI5RWG6WA2ubNPiJ+2op+epB7FYM94k3vV4RAELhiBvUzbkhQ5c99usGCINvXxOyrG6sQpMIgn+YJHhq7mSizERhaOhfb8gBK1Td9acx1ALMNvQiRUvfmq6sqdGd/FGYeNiYZNMaLyGLGFGtlG7KUTyoGLlWBKkaJIGy8Tk4bgPfsm5/ceuJehbXi30sMyZX6TV7GkOt+ZMKV42LerW6NGkFDWCvJTYHfMgpUSXVQMsK+N1RBnvw8MyOUNP+ubx8n1ba5e5T3Q8WxWrfbTHvHjCU05yBduqdD/9Jy3Nzi81k3SJtPLdlq7gmXNqw+yo60HVJAWmjvxidrkA6tMc1KQ2RUyRg9DrkSaqZadk7vYd0+yjn+xarV5w8iBh3Q=="; # Azure DevOps 2027
 
-  workEmail = "siyuan.wang@nds.eu";
+  adoEmail = "siyuan.wang@nds.eu";
+  playippEmail = "siyuan.wang@playipp.com";
 
-  # 这些 remote 属于工作（Azure DevOps 全部 + GitHub PLAYipp 组织）。
+  # 工作 remote → 用哪个邮箱。两者都用 Azure DevOps 2027 key 签名。
   # 注意 glob 里的 ** 只有紧挨着 / 才能跨目录，所以写 :v3/** 而不是 :**
-  workRemotes = [
-    "git@ssh.dev.azure.com:v3/**"
-    "https://dev.azure.com/**"
-    "https://*@dev.azure.com/**"
-    "git@github.com:PLAYipp/**"
-    "git@github.com:playipp/**"
-    "git@github-playipp:PLAYipp/**"
-    "https://github.com/PLAYipp/**"
-    "https://github.com/playipp/**"
-  ];
+  workRemotes = {
+    # Azure DevOps 全部
+    "git@ssh.dev.azure.com:v3/**" = adoEmail;
+    "https://dev.azure.com/**" = adoEmail;
+    "https://*@dev.azure.com/**" = adoEmail;
+    # GitHub PLAYipp 组织（工作账号 siyuan-wang-playipp）
+    "git@github.com:PLAYipp/**" = playippEmail;
+    "git@github.com:playipp/**" = playippEmail;
+    "git@github-playipp:PLAYipp/**" = playippEmail;
+    "https://github.com/PLAYipp/**" = playippEmail;
+    "https://github.com/playipp/**" = playippEmail;
+  };
 in
 {
   # 使用 Windows 侧的 ssh（1Password SSH agent），WSL 内无需另配密钥。
@@ -57,11 +60,11 @@ in
   };
 
   # 工作仓库按 remote URL 自动切换到工作身份和 Azure DevOps 2027 key
-  programs.git.includes = map (url: {
+  programs.git.includes = lib.mapAttrsToList (url: email: {
     condition = "hasconfig:remote.*.url:${url}";
     contents.user = {
       name = "Siyuan Wang";
-      email = workEmail;
+      inherit email;
       signingKey = "key::${workKey}";
     };
   }) workRemotes;
@@ -69,6 +72,7 @@ in
   # 本地验证签名用（git log --show-signature）
   xdg.configFile."git/allowed_signers".text = ''
     seanwang313@outlook.com ${personalKey}
-    ${workEmail} ${workKey}
+    ${adoEmail} ${workKey}
+    ${playippEmail} ${workKey}
   '';
 }
