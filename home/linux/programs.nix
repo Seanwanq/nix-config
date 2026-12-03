@@ -36,12 +36,14 @@ in
     p7zip
 
     # C/C++ 工具链
-    gcc
+    # gcc 与 clang 都提供 cc/c++/cpp 等（两者 priority 都是 10），提高 gcc 优先级让它们仍指向 gcc
+    (lib.hiPrio gcc)
     gdb
     gnumake
     cmake
     ninja
     clang-tools
+    clang
 
     rustup
     fastfetch
@@ -68,6 +70,12 @@ in
     bat = {
       enable = true;
       config.pager = "less -FR";
+    };
+
+    # 安装 OpenJDK 并设置 JAVA_HOME
+    java = {
+      enable = true;
+      package = pkgs.jdk;
     };
 
     eza.enable = true;
