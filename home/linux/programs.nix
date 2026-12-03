@@ -4,7 +4,9 @@ let
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
   };
-  dotnet = pkgs-unstable.dotnet-sdk_10;
+  # 必须和系统同一个 nixpkgs：VS Code C# 扩展 / Mason 的 roslyn 经 nix-ld（系统 glibc）运行，
+  # 若 SDK 来自 unstable（更新的 glibc），加载 libcoreclr.so 会报 GLIBC_2.xx not found
+  dotnet = pkgs.dotnet-sdk_10;
 in
 {
   # 让 Mason / dotnet tool 装的 .NET 程序（roslyn、csharpier、fantomas）找到运行时
