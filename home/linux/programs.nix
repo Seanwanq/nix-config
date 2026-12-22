@@ -52,7 +52,7 @@ in
 
     uv
     pixi
-    bun
+    pkgs-unstable.bun
     fnm
 
     pkgs-unstable.typst
