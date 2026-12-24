@@ -61,7 +61,7 @@ in
         theme = "robbyrussell";
       };
       sessionVariables = {
-        PATH = "/opt/homebrew/opt/llvm/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH";
+        PATH = "/opt/homebrew/opt/llvm/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:/opt/homebrew/bin:/opt/homebrew/sbin";
         LIBRARY_PATH = "/opt/homebrew/lib:$LIBRARY_PATH";
         CPATH = "/opt/homebrew/include:$CPATH";
         CMAKE_INCLUDE_PATH = "/opt/homebrew/include:$CMAKE_INCLUDE_PATH";
