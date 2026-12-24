@@ -52,7 +52,7 @@ in
 
     uv
     pixi
-    pkgs-unstable.bun
+    (pkgs-unstable.callPackage ../../pkgs/bun.nix { })
     fnm
 
     pkgs-unstable.typst
