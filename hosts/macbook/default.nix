@@ -83,7 +83,6 @@ in
       "nutstore"
       "visual-studio-code"
       "obsidian"
-      "ollama-app"
       "eudic"
       "bruno"
       "notion"
